@@ -1,0 +1,63 @@
+[
+  {
+    "name": "UK invoice (GBP, Net 30)",
+    "doc": "ACME Supplies Ltd\n12 Harbor Rd, Bristol\nVAT: GB123456789\nInvoice #INV-2024-0481   Date: 03/11/2024   Due: 03/12/2024\nBill To: Nord Cafe, 5 Market St, Leeds\n2 x Espresso Beans 1kg   @ 14.50   29.00\n1 x Milk Frother          @ 39.99   39.99\nSubtotal 68.99   VAT 20% 13.80   Total GBP 82.79\nTerms: Net 30",
+    "expected": {
+      "invoice_number": "INV-2024-0481",
+      "invoice_date": "2024-11-03",
+      "due_date": "2024-12-03",
+      "currency": "GBP",
+      "vendor": {"name": "ACME Supplies Ltd", "address": "12 Harbor Rd, Bristol", "tax_id": "GB123456789"},
+      "bill_to": {"name": "Nord Cafe", "address": "5 Market St, Leeds"},
+      "line_items": [
+        {"description": "Espresso Beans 1kg", "quantity": 2, "unit_price": 14.50, "amount": 29.00},
+        {"description": "Milk Frother", "quantity": 1, "unit_price": 39.99, "amount": 39.99}
+      ],
+      "subtotal": 68.99,
+      "tax": 13.80,
+      "total": 82.79,
+      "payment_terms": "Net 30"
+    }
+  },
+  {
+    "name": "German invoice (EUR, 1.234,56 format)",
+    "doc": "Orbit Software GmbH\nBahnhofstrasse 7, Hamburg\nUSt-IdNr: DE811205098\nRechnung Nr. 2024/A/77   Datum: 15.02.2024   Faellig: 16.03.2024\nKunde: Taller Gomez\n3 x Consulting Hour @ 180,00   540,00\n1 x Logo Design @ 1.200,00   1.200,00\nZwischensumme 1.740,00   MwSt 19% 330,60   Gesamt EUR 2.070,60\nZahlungsziel: Net 30",
+    "expected": {
+      "invoice_number": "2024/A/77",
+      "invoice_date": "2024-02-15",
+      "due_date": "2024-03-16",
+      "currency": "EUR",
+      "vendor": {"name": "Orbit Software GmbH", "address": "Bahnhofstrasse 7, Hamburg", "tax_id": "DE811205098"},
+      "bill_to": {"name": "Taller Gomez", "address": null},
+      "line_items": [
+        {"description": "Consulting Hour", "quantity": 3, "unit_price": 180.00, "amount": 540.00},
+        {"description": "Logo Design", "quantity": 1, "unit_price": 1200.00, "amount": 1200.00}
+      ],
+      "subtotal": 1740.00,
+      "tax": 330.60,
+      "total": 2070.60,
+      "payment_terms": "Net 30"
+    }
+  },
+  {
+    "name": "US receipt (no invoice number)",
+    "doc": "RECEIPT - Blue Fox Diner\n2024-07-19 13:42\nCheeseburger       8.50\nFries              3.25\nSoda               2.00\nTOTAL $13.75",
+    "expected": {
+      "invoice_number": null,
+      "invoice_date": "2024-07-19",
+      "due_date": null,
+      "currency": "USD",
+      "vendor": {"name": "Blue Fox Diner", "address": null, "tax_id": null},
+      "bill_to": {"name": null, "address": null},
+      "line_items": [
+        {"description": "Cheeseburger", "quantity": null, "unit_price": null, "amount": 8.50},
+        {"description": "Fries", "quantity": null, "unit_price": null, "amount": 3.25},
+        {"description": "Soda", "quantity": null, "unit_price": null, "amount": 2.00}
+      ],
+      "subtotal": null,
+      "tax": null,
+      "total": 13.75,
+      "payment_terms": null
+    }
+  }
+]

@@ -1,0 +1,10 @@
+# Install Axolotl per its current docs (it pins compatible transformers/torch versions):
+#   https://github.com/axolotl-ai-cloud/axolotl
+# These are the core deps a QLoRA run needs on the GPU VM:
+axolotl
+transformers>=4.45
+peft
+bitsandbytes
+accelerate
+datasets
+flash-attn

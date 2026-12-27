@@ -1,0 +1,61 @@
+# Axolotl QLoRA config — invoice extraction specialist.
+# Run on a Nebius AI Cloud GPU VM. A single H100 80GB (or L40S 48GB) is plenty for 7B QLoRA.
+#   pip install -r requirements.txt       # follow current Axolotl install docs for pinned versions
+#   accelerate launch -m axolotl.cli.train finetune/qlora.yml
+#
+# After training, merge the adapter (axolotl.cli.merge_lora) or keep the LoRA, then deploy to
+# Nebius Token Factory and point eval/evaluate.py --tuned at the served model id.
+
+base_model: Qwen/Qwen2.5-7B-Instruct
+model_type: AutoModelForCausalLM
+tokenizer_type: AutoTokenizer
+
+load_in_4bit: true
+adapter: qlora
+
+datasets:
+  - path: data/train.jsonl
+    type: chat_template
+    chat_template: qwen
+    field_messages: messages
+
+val_set_size: 0.05
+dataset_prepared_path: ./prepared
+output_dir: ./out-invoice-qlora
+
+sequence_len: 4096
+sample_packing: true
+pad_to_sequence_len: true
+
+# LoRA
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+
+# Optimization
+gradient_accumulation_steps: 4
+micro_batch_size: 2
+num_epochs: 3
+optimizer: adamw_bnb_8bit
+lr_scheduler: cosine
+learning_rate: 0.0002
+warmup_ratio: 0.03
+weight_decay: 0.0
+
+# Precision / speed
+bf16: auto
+tf32: true
+gradient_checkpointing: true
+flash_attention: true
+
+logging_steps: 5
+saves_per_epoch: 1
+evals_per_epoch: 2

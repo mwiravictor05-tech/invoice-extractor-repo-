@@ -1,0 +1,3 @@
+# The synthetic generator (gen_synthetic.py) needs NO third-party packages.
+datasets>=2.0     # only for the CORD loader (load_cord.py)
+jsonschema>=4.0   # optional: validates every row in make_dataset.py (skipped if absent)

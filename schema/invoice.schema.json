@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Invoice",
+  "description": "Target structure for invoice/receipt extraction. Null when a field is absent in the document.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["invoice_number", "invoice_date", "vendor", "currency", "line_items", "total"],
+  "properties": {
+    "invoice_number": { "type": ["string", "null"] },
+    "invoice_date":   { "type": ["string", "null"], "description": "ISO 8601 YYYY-MM-DD" },
+    "due_date":       { "type": ["string", "null"], "description": "ISO 8601 YYYY-MM-DD" },
+    "currency":       { "type": ["string", "null"], "description": "ISO 4217 code, e.g. USD, EUR" },
+    "vendor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name":    { "type": ["string", "null"] },
+        "address": { "type": ["string", "null"] },
+        "tax_id":  { "type": ["string", "null"] }
+      }
+    },
+    "bill_to": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name":    { "type": ["string", "null"] },
+        "address": { "type": ["string", "null"] }
+      }
+    },
+    "line_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "amount"],
+        "properties": {
+          "description": { "type": ["string", "null"] },
+          "quantity":    { "type": ["number", "null"] },
+          "unit_price":  { "type": ["number", "null"] },
+          "amount":      { "type": ["number", "null"] }
+        }
+      }
+    },
+    "subtotal":       { "type": ["number", "null"] },
+    "tax":            { "type": ["number", "null"] },
+    "total":          { "type": ["number", "null"] },
+    "payment_terms":  { "type": ["string", "null"] }
+  }
+}

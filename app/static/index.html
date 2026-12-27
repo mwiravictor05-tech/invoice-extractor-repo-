@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Invoice Extractor — base vs. tuned</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1f242e; --line: #2a303c;
+    --txt: #e6e9ef; --muted: #9aa4b2; --accent: #5b9dff;
+    --good: #2ecc71; --bad: #ff5c5c; --warn: #f5b74f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt);
+         font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 18px; margin: 0; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 20px 24px 60px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { background: var(--panel2); border: 1px solid var(--line); color: var(--txt);
+          padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); }
+  textarea { width: 100%; background: var(--panel); color: var(--txt); border: 1px solid var(--line);
+             border-radius: 10px; padding: 12px; font-family: ui-monospace, Menlo, Consolas, monospace;
+             font-size: 13px; resize: vertical; }
+  #doc { min-height: 170px; }
+  #expected { min-height: 120px; }
+  details { margin-top: 10px; color: var(--muted); font-size: 13px; }
+  .row { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+  button#go { background: var(--accent); color: #06122b; border: 0; font-weight: 700;
+              padding: 10px 20px; border-radius: 10px; cursor: pointer; font-size: 14px; }
+  button#go:disabled { opacity: .5; cursor: default; }
+  .note { font-size: 13px; color: var(--warn); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .card h2 { font-size: 14px; margin: 0; padding: 12px 14px; border-bottom: 1px solid var(--line);
+             display: flex; justify-content: space-between; align-items: center; }
+  .model { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 14px; }
+  .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); }
+  .pill.good { color: var(--good); border-color: var(--good); }
+  .pill.bad { color: var(--bad); border-color: var(--bad); }
+  .pill.muted { color: var(--muted); }
+  pre { margin: 0; padding: 14px; font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 12.5px; white-space: pre-wrap; word-break: break-word; max-height: 460px; overflow: auto; }
+  .err { color: var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Invoice Extractor — base vs. fine-tuned</h1>
+  <div class="sub">Fine-tuned on Nebius AI Cloud · served on Nebius Token Factory. Paste an invoice, compare the two models.</div>
+</header>
+<main>
+  <div class="examples" id="examples"></div>
+  <textarea id="doc" placeholder="Paste invoice / receipt text here…"></textarea>
+  <details>
+    <summary>Optional: paste expected JSON to score field accuracy</summary>
+    <textarea id="expected" placeholder='{ "invoice_number": "...", ... }'></textarea>
+  </details>
+  <div class="row">
+    <button id="go">Extract &amp; compare</button>
+    <span class="note" id="note"></span>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>Base <span class="model" id="m-base"></span></h2>
+      <div class="badges" id="b-base"></div><pre id="out-base">—</pre></div>
+    <div class="card"><h2>Fine-tuned <span class="model" id="m-tuned"></span></h2>
+      <div class="badges" id="b-tuned"></div><pre id="out-tuned">—</pre></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+
+async function loadExamples() {
+  try {
+    const [cfg, ex] = await Promise.all([
+      fetch("/api/config").then(r => r.json()),
+      fetch("/api/examples").then(r => r.json()),
+    ]);
+    $("m-base").textContent = cfg.base_model;
+    $("m-tuned").textContent = cfg.tuned_model;
+    if (cfg.same_model) {
+      $("note").textContent = "TUNED_MODEL = BASE_MODEL — set TUNED_MODEL once trained to see the difference.";
+    }
+    const box = $("examples");
+    ex.forEach((e) => {
+      const b = document.createElement("button");
+      b.className = "chip"; b.textContent = e.name;
+      b.onclick = () => {
+        $("doc").value = e.doc;
+        $("expected").value = e.expected ? JSON.stringify(e.expected, null, 2) : "";
+      };
+      box.appendChild(b);
+    });
+  } catch (e) { $("note").textContent = "Could not load examples: " + e; }
+}
+
+function badges(el, r) {
+  const b = $(el); b.innerHTML = "";
+  const add = (txt, cls) => { const s = document.createElement("span"); s.className = "pill " + cls; s.textContent = txt; b.appendChild(s); };
+  if (r.error) { add("call failed", "bad"); return; }
+  add(r.valid ? "valid JSON ✓" : "invalid JSON ✗", r.valid ? "good" : "bad");
+  if (r.score) { const pct = Math.round(r.score.field_accuracy * 100);
+    add(`fields ${pct}% (${r.score.correct}/${r.score.total})`, pct >= 90 ? "good" : pct >= 60 ? "muted" : "bad"); }
+  add(`${r.latency_ms} ms`, "muted");
+}
+
+function render(el, r) {
+  if (r.error) { $(el).innerHTML = '<span class="err">' + r.error + "</span>"; return; }
+  $(el).textContent = r.json ? JSON.stringify(r.json, null, 2) : (r.raw || "(empty)");
+}
+
+$("go").onclick = async () => {
+  const doc = $("doc").value.trim();
+  if (!doc) { $("note").textContent = "Paste an invoice first."; return; }
+  let expected = null;
+  const exTxt = $("expected").value.trim();
+  if (exTxt) { try { expected = JSON.parse(exTxt); } catch { $("note").textContent = "Expected JSON is not valid — scoring skipped."; } }
+  $("go").disabled = true; $("go").textContent = "Running…";
+  $("out-base").textContent = "…"; $("out-tuned").textContent = "…";
+  try {
+    const res = await fetch("/api/extract", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ doc, expected }),
+    });
+    const data = await res.json();
+    if (data.error) { $("note").textContent = data.error; return; }
+    if (!exTxt) $("note").textContent = data.same_model ? $("note").textContent : "";
+    badges("b-base", data.base); render("out-base", data.base);
+    badges("b-tuned", data.tuned); render("out-tuned", data.tuned);
+  } catch (e) { $("note").textContent = "Request failed: " + e; }
+  finally { $("go").disabled = false; $("go").textContent = "Extract & compare"; }
+};
+
+loadExamples();
+</script>
+</body>
+</html>

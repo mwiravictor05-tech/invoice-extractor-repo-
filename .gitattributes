@@ -1,0 +1,8 @@
+# Normalize line endings to LF in the repo (keeps shell scripts runnable on the Linux GPU VM)
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+
+# Treat model artifacts as binary if ever committed
+*.safetensors binary
+*.bin binary

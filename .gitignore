@@ -1,0 +1,35 @@
+# Secrets / env
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Training / model artifacts (regenerated on the GPU VM)
+finetune/out-*/
+finetune/prepared/
+finetune/out-dryrun/
+*.safetensors
+*.bin
+
+# Generated datasets (keep data/sample.train.jsonl, which is committed)
+data/train.jsonl
+data/val.jsonl
+data/eval.jsonl
+
+# Eval output
+eval/results.json
+results.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
